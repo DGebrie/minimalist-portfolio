@@ -79,7 +79,7 @@ const portfolioConfig: PortfolioConfig = {
     applicationName: "Dejen Gebrie",
     themeColor: "#ffffff",
     backgroundColor: "#ffffff",
-    siteUrl: "https://YOUR-WEBSITE.vercel.app",
+    siteUrl: "https://dgebrie-portfolio.vercel.app",
   },
 }
 
