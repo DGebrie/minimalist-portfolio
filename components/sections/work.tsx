@@ -1,65 +1,99 @@
 import { getExperience } from "@/lib/portfolio-config"
-import { TechBadge } from "@/components/ui/tech-icon"
+
+const productAreas = [
+  "Product Ownership",
+  "Digital Banking",
+  "Data-Driven Strategy",
+  "Customer Experience",
+  "Cross-Functional Collaboration",
+]
+
+const responsibilities = [
+  {
+    number: "01",
+    title: "Product Strategy",
+    description:
+      "Aligning business objectives, customer needs, and product priorities.",
+  },
+  {
+    number: "02",
+    title: "Analytics & Insights",
+    description:
+      "Leveraging data and customer feedback to inform product decisions.",
+  },
+  {
+    number: "03",
+    title: "Product Execution",
+    description:
+      "Collaborating across teams to deliver and continuously improve digital products.",
+  },
+]
 
 export function Work() {
   const experience = getExperience()
-  const firstYear = experience[experience.length - 1]?.year || "2019"
-  const currentYear = new Date().getFullYear()
 
   return (
-    <section id="work" className="min-h-screen py-16 sm:py-32">
-      <div className="space-y-12 sm:space-y-16">
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-          <h2 className="text-3xl sm:text-4xl font-light">Selected Work</h2>
-          <div className="text-sm text-muted-foreground font-mono">
-            {firstYear} — {currentYear}
+    <section id="work" className="flex flex-col justify-center py-10 sm:py-16">
+      <div className="space-y-10 sm:space-y-12">
+        {/* Section Heading */}
+
+        <div className="space-y-3">
+          <div className="text-xs font-mono tracking-widest text-blue-600 dark:text-blue-400">
+            CAREER / EXPERIENCE
           </div>
+
+          <h2 className="text-3xl sm:text-4xl font-light tracking-tight">
+            Professional Experience
+          </h2>
+
+          <p className="text-sm text-muted-foreground max-w-xl leading-relaxed">
+            Combining financial services expertise with a data-driven approach
+            to digital product development.
+          </p>
         </div>
 
-        <div className="space-y-8 sm:space-y-12">
+        {/* Professional Experience */}
+
+        <div className="space-y-6">
           {experience.map((job) => (
             <div
               key={`${job.company}-${job.year}`}
-              className="group grid sm:grid-cols-12 gap-4 sm:gap-8 py-6 sm:py-8 border-b border-border/50 hover:border-border transition-colors duration-200"
+              className="group relative rounded-2xl border border-border/60 p-6 sm:p-8 transition-all duration-300 hover:border-blue-500/40 hover:bg-blue-500/[0.02]"
             >
-              {/* On mobile: year is shown inline with role/company */}
-              <div className="hidden sm:block sm:col-span-2">
-                <div className="text-sm font-mono sm:text-2xl sm:font-light text-muted-foreground group-hover:text-foreground transition-colors duration-200">
+              <div className="absolute left-0 top-8 bottom-8 w-[2px] rounded-full bg-blue-500/60" />
+
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="text-xs font-mono uppercase tracking-widest text-blue-600 dark:text-blue-400">
+                    {job.company}
+                  </div>
+
+                  <h3 className="text-xl sm:text-2xl font-light tracking-tight">
+                    {job.role}
+                  </h3>
+                </div>
+
+                <div className="text-xs font-mono text-muted-foreground rounded-full border border-border px-3 py-1 w-fit">
                   {job.year}
                 </div>
               </div>
 
-              <div className="sm:col-span-7 space-y-3">
-                <div>
-                  <div className="flex items-baseline justify-between sm:block">
-                    <h3 className="text-lg sm:text-xl font-medium">
-                      {job.role}
-                    </h3>
-                    <span className="text-xs font-mono text-muted-foreground sm:hidden">
-                      {job.year}
-                    </span>
-                  </div>
-                  <div className="text-muted-foreground">{job.company}</div>
-                </div>
-                <p className="text-muted-foreground leading-relaxed max-w-lg">
-                  {job.description}
-                </p>
-              </div>
+              <p className="mt-6 max-w-2xl text-sm sm:text-base leading-relaxed text-muted-foreground">
+                {job.description}
+              </p>
 
-              <div className="sm:col-span-3 flex flex-wrap gap-2 sm:justify-end mt-2 sm:mt-0">
-                {job.technologies.map((tech) => (
-                  <span
-                    key={tech.name}
-                    className="px-2 py-1 text-xs text-muted-foreground rounded group-hover:border-muted-foreground/50 transition-colors duration-200"
-                  >
-                    <TechBadge
-                      name={tech.name}
-                      iconType={tech.iconType}
-                      iconSlug={tech.iconSlug}
-                    />
-                  </span>
-                ))}
-              </div>
+              {job.role === "Senior Product Analyst" && (
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {productAreas.map((area) => (
+                    <span
+                      key={area}
+                      className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-blue-500/40 hover:text-blue-600 dark:hover:text-blue-400"
+                    >
+                      {area}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
         </div>

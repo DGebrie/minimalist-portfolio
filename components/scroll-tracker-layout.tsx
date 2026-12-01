@@ -9,44 +9,91 @@ export function ScrollTrackerLayout({
 }: {
   children: React.ReactNode
 }) {
-  const [activeSection, setActiveSection] = useState("")
+  const [activeSection, setActiveSection] = useState("intro")
 
   useEffect(() => {
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        "#intro, #work, #how-i-work, #connect"
+      )
+    )
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            if (entry.target.classList.contains("opacity-0")) {
-              entry.target.classList.remove("opacity-0")
-              entry.target.classList.add("animate-fade-in-up")
-            }
-            setActiveSection(entry.target.id)
+            entry.target.classList.remove("opacity-0")
+            entry.target.classList.add("animate-fade-in-up")
+            observer.unobserve(entry.target)
           }
         })
       },
-      // Reveal as soon as a sliver of the section clears the bottom 10% of the
-      // viewport. A ratio threshold would scale with section height and leave
-      // most of a small screen blank on tall sections before firing.
-      { threshold: 0.05, rootMargin: "0px 0px -10% 0px" }
+      {
+        threshold: 0.05,
+        rootMargin: "0px 0px -5% 0px",
+      }
     )
 
-    // Query sections by id after mount — works with RSC-rendered HTML
-    const sections = document.querySelectorAll<HTMLElement>(
-      "#intro, #work, #thoughts, #connect"
-    )
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches
+
     sections.forEach((section) => {
-      // Hide-for-reveal is applied here, not in the markup, so sections stay
-      // visible without JS and never flash in late after hydration when the
-      // page loads mid-scroll (e.g. reload with scroll restoration).
-      if (section.id !== "intro") {
+      if (section.id !== "intro" && !reduceMotion) {
         const rect = section.getBoundingClientRect()
+
         const inView = rect.top < window.innerHeight && rect.bottom > 0
-        if (!inView) section.classList.add("opacity-0")
+
+        if (!inView) {
+          section.classList.add("opacity-0")
+          observer.observe(section)
+        }
       }
-      observer.observe(section)
     })
 
-    return () => observer.disconnect()
+    // Track the active section based on scroll position
+
+    const handleScroll = () => {
+      const scrollPosition = window.innerHeight * 0.4
+
+      let currentSection = "intro"
+
+      sections.forEach((section) => {
+        const rect = section.getBoundingClientRect()
+
+        if (rect.top <= scrollPosition) {
+          currentSection = section.id
+        }
+      })
+
+      const atBottom =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 10
+
+      if (atBottom) {
+        currentSection = "connect"
+      }
+
+      setActiveSection(currentSection)
+    }
+
+    handleScroll()
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    })
+
+    window.addEventListener("resize", handleScroll)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("scroll", handleScroll)
+      window.removeEventListener("resize", handleScroll)
+
+      sections.forEach((section) => {
+        section.classList.remove("opacity-0")
+      })
+    }
   }, [])
 
   return (
@@ -57,15 +104,19 @@ export function ScrollTrackerLayout({
       >
         Skip to content
       </a>
+
       <AnimatedThemeToggler className="fixed top-4 right-4 z-50" />
+
       <Navigation activeSection={activeSection} />
+
       <main
         id="main-content"
-        className="max-w-4xl mx-auto px-6 sm:px-8 lg:px-16 pb-28 lg:pb-0"
+        className="max-w-6xl mx-auto px-6 sm:px-10 lg:px-16 pb-16 lg:pb-0"
       >
         {children}
       </main>
-      <div className="fixed bottom-0 left-0 right-0 h-24 bg-linear-to-t from-background via-background/80 to-transparent pointer-events-none" />
+
+      <div className="fixed bottom-0 left-0 right-0 h-10 bg-linear-to-t from-background to-transparent pointer-events-none" />
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import { ScrollTrackerLayout } from "@/components/scroll-tracker-layout"
 import { Intro } from "@/components/sections/intro"
 import { Work } from "@/components/sections/work"
-import { Thoughts } from "@/components/sections/thoughts"
+import HowIWork from "@/components/sections/how-i-work"
 import { Connect } from "@/components/sections/connect"
 import { Footer } from "@/components/sections/footer"
 
@@ -10,7 +10,7 @@ export default function Home() {
     <ScrollTrackerLayout>
       <Intro />
       <Work />
-      <Thoughts />
+      <HowIWork />
       <Connect />
       <Footer />
     </ScrollTrackerLayout>
